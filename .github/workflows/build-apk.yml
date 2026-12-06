@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: zulu
-          java-version: '17'
+          java-version: '21'
 
       - uses: subosito/flutter-action@v2
         with:
@@ -40,6 +40,12 @@ jobs:
           done
           mkdir -p android/app/src/main/res/values
           printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="brand_blue">#0F5BE0</color></resources>\n' > android/app/src/main/res/values/colors.xml
+          # Release lint in third-party plugins crashes on this toolchain; it is not needed to package the APK.
+          if [ -f android/build.gradle.kts ]; then
+            printf '\nsubprojects {\n    tasks.configureEach { if (name.contains("lintVital")) { enabled = false } }\n}\n' >> android/build.gradle.kts
+          else
+            printf '\nsubprojects {\n    tasks.configureEach { if (it.name.contains("lintVital")) { it.enabled = false } }\n}\n' >> android/build.gradle
+          fi
 
       - name: Get packages
         run: flutter pub get
