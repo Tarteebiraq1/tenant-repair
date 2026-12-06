@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   smoke:
@@ -32,8 +32,10 @@ jobs:
             adb logcat -c
             python3 tool/ui.py
             adb logcat -d | grep -iE "flutter|AndroidRuntime|FATAL" > shots/logcat.txt || true
-      - uses: actions/upload-artifact@v4
+      - name: Publish screenshots to the smoke-shots branch
         if: always()
-        with:
-          name: smoke-shots
-          path: shots/
+        run: |
+          mkdir -p /tmp/out && cp -r shots/. /tmp/out/ || true
+          git config user.name "smoke-bot" && git config user.email "smoke-bot@users.noreply.github.com"
+          git checkout --orphan smoke-shots && git rm -rf --cached . -q && rm -rf ./*
+          cp -r /tmp/out/. . && git add -A && git commit -qm "Smoke test screenshots ${{ github.run_number }}" && git push -f origin smoke-shots

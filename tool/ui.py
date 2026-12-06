@@ -24,6 +24,8 @@ def tap(text, tries=6):
                 return True
         time.sleep(1.5)
     print('NOT FOUND:', text)
+    labels = [((n.get('text') or '') + '|' + (n.get('content-desc') or '')).strip('|') for n in nodes()]
+    print('  visible:', [l for l in labels if l][:40])
     return False
 
 def shot(name):
@@ -42,7 +44,7 @@ def fresh():
     sh('shell', 'pm', 'clear', PKG)
     sh('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(7)
 
-if __name__ == '__main__':
+def main():
     import os; os.makedirs('shots', exist_ok=True)
     fresh(); shot('01-onboarding')
     tap('التالي'); shot('02-onboarding-2')
@@ -52,8 +54,7 @@ if __name__ == '__main__':
     tap('مستأجر'); time.sleep(2); shot('05-tenant-home'); scroll(); shot('06-tenant-home-2')
     tap('الطلبات'); shot('07-tenant-requests')
     tap('TR-1048'); shot('08-request-detail'); scroll(); scroll(); shot('09-request-timeline'); back()
-    tap('بلاغ صيانة') or None
-    sh('shell', 'input', 'tap', '540', str(int(sh('shell','wm','size').split('x')[-1]) - 130)); time.sleep(2); shot('10-new-request')
+    tap('بلاغ') ; time.sleep(1); shot('10-new-request')
     tap('المطبخ'); tap('متابعة'); shot('11-new-request-cat')
     tap('سباكة'); tap('متابعة'); shot('12-new-request-photos'); back(); back(); back()
     tap('حسابي'); shot('13-profile')
@@ -70,3 +71,9 @@ if __name__ == '__main__':
     # dark mode
     tap('Profile') or back(); 
     print('done')
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as e:
+        print('SCRIPT ERROR', e)
