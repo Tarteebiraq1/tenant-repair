@@ -1,0 +1,76 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Generate Android platform files
+        run: |
+          flutter create --platforms=android --org iq.tenantrepair --project-name tenant_repair --no-pub .
+          rm -f test/widget_test.dart.bak
+          # App name, icons and splash colour
+          sed -i 's/android:label="[^"]*"/android:label="TenantRepair"/' android/app/src/main/AndroidManifest.xml
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp "android_res/mipmap-$d/ic_launcher.png" "android/app/src/main/res/mipmap-$d/ic_launcher.png"; done
+          for f in android/app/src/main/res/drawable*/launch_background.xml; do
+            sed -i 's#@android:color/white#@color/brand_blue#; s#?android:colorBackground#@color/brand_blue#' "$f"
+          done
+          mkdir -p android/app/src/main/res/values
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="brand_blue">#0F5BE0</color></resources>\n' > android/app/src/main/res/values/colors.xml
+          # Release lint in third-party plugins crashes on this toolchain; it is not needed to package the APK.
+          if [ -f android/build.gradle.kts ]; then
+            printf '\nsubprojects {\n    tasks.configureEach { if (name.contains("lintVital")) { enabled = false } }\n}\n' >> android/build.gradle.kts
+          else
+            printf '\nsubprojects {\n    tasks.configureEach { if (it.name.contains("lintVital")) { it.enabled = false } }\n}\n' >> android/build.gradle
+          fi
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Test
+        run: flutter test
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Rename APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk TenantRepair.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TenantRepair-apk
+          path: TenantRepair.apk
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: TenantRepair build ${{ github.run_number }}
+          body: Release APK built from ${{ github.sha }}.
+          files: TenantRepair.apk

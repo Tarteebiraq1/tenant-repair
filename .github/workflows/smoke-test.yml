@@ -1,0 +1,42 @@
+name: Smoke test on emulator
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Download latest APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --pattern TenantRepair.apk --clobber
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            sleep 25
+            adb install -r TenantRepair.apk
+            adb logcat -c
+            python3 tool/ui.py
+            adb logcat -d | grep -iE "flutter|AndroidRuntime|FATAL" > shots/logcat.txt || true
+      - name: Publish screenshots to the smoke-shots branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r shots/. /tmp/out/ || true
+          git config user.name "smoke-bot" && git config user.email "smoke-bot@users.noreply.github.com"
+          git checkout --orphan smoke-shots && git rm -rf --cached . -q && rm -rf ./*
+          cp -r /tmp/out/. . && git add -A && git commit -qm "Smoke test screenshots ${{ github.run_number }}" && git push -f origin smoke-shots
