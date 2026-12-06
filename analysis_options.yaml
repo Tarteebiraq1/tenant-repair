@@ -1,0 +1,8 @@
+include: package:flutter_lints/flutter.yaml
+linter:
+  rules:
+    non_constant_identifier_names: false
+    deprecated_member_use: false
+analyzer:
+  errors:
+    deprecated_member_use: ignore
