@@ -13,9 +13,22 @@ def nodes():
         return []
     return list(root.iter('node'))
 
+def dismiss_anr(ns):
+    if any("isn't responding" in (n.get('text') or '') for n in ns):
+        for n in ns:
+            if (n.get('text') or '') in ('Wait', 'Close app'):
+                b = list(map(int, re.findall(r'\d+', n.get('bounds'))))
+                sh('shell', 'input', 'tap', str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
+                time.sleep(1.5)
+                return True
+    return False
+
 def tap(text, tries=6):
     for _ in range(tries):
-        for n in nodes():
+        ns = nodes()
+        if dismiss_anr(ns):
+            ns = nodes()
+        for n in ns:
             label = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
             if text in label:
                 b = list(map(int, re.findall(r'\d+', n.get('bounds'))))
@@ -30,6 +43,7 @@ def tap(text, tries=6):
 
 def shot(name):
     time.sleep(1.2)
+    dismiss_anr(nodes())
     with open(f'shots/{name}.png', 'wb') as f:
         f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
 
@@ -41,6 +55,7 @@ def scroll():
 
 PKG = 'iq.tenantrepair.tenant_repair'
 def fresh():
+    sh('shell', 'pm', 'disable-user', '--user', '0', 'com.google.android.apps.nexuslauncher')
     sh('shell', 'pm', 'clear', PKG)
     sh('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(7)
 

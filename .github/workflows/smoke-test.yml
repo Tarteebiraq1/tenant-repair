@@ -28,6 +28,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
+            sleep 25
             adb install -r TenantRepair.apk
             adb logcat -c
             python3 tool/ui.py
