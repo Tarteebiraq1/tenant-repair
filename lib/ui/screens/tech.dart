@@ -104,7 +104,7 @@ class JobCard extends StatelessWidget {
           ]),
           const SizedBox(height: 12),
           Row(children: [
-            Thumb(r.photos.isEmpty ? 'asset:ceil' : r.photos.first, size: 52),
+            PhotoThumb(r.photos.isEmpty ? 'asset:ceil' : r.photos.first, size: 52),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

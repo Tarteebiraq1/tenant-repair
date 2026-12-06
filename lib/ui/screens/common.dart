@@ -30,7 +30,7 @@ class ReqTile extends StatelessWidget {
         onTap: () => openReq(context, r),
         pad: const EdgeInsets.all(14),
         child: Row(children: [
-          Thumb(r.photos.isEmpty ? 'asset:ceil' : r.photos.first),
+          PhotoThumb(r.photos.isEmpty ? 'asset:ceil' : r.photos.first),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

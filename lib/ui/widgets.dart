@@ -281,10 +281,10 @@ class Photo extends StatelessWidget {
   }
 }
 
-class Thumb extends StatelessWidget {
+class PhotoThumb extends StatelessWidget {
   final String src;
   final double size, radius;
-  const Thumb(this.src, {super.key, this.size = 58, this.radius = 14});
+  const PhotoThumb(this.src, {super.key, this.size = 58, this.radius = 14});
   @override
   Widget build(BuildContext context) => ClipRRect(borderRadius: BorderRadius.circular(radius), child: SizedBox(width: size, height: size, child: Photo(src)));
 }

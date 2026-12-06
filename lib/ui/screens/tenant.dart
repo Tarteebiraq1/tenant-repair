@@ -154,7 +154,7 @@ class _NewRequestFlowState extends State<NewRequestFlow> {
             border: Border.all(color: p.accent, width: 1.5),
             pad: const EdgeInsets.all(12),
             child: Row(children: [
-              Thumb('asset:${prop.photo}', size: 56),
+              PhotoThumb('asset:${prop.photo}', size: 56),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -244,7 +244,7 @@ class _NewRequestFlowState extends State<NewRequestFlow> {
                 if (photos.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                    child: Row(children: [for (final ph in photos.take(4)) Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: Thumb(ph, size: 64))]),
+                    child: Row(children: [for (final ph in photos.take(4)) Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: PhotoThumb(ph, size: 64))]),
                   ),
                 Padding(
                   padding: const EdgeInsets.all(16),
