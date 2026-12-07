@@ -31,9 +31,28 @@ class TenantRepairApp extends StatelessWidget {
       themeMode: s.themeMode,
       builder: (context, child) {
         final dark = Theme.of(context).brightness == Brightness.dark;
-        return AnnotatedRegion<SystemUiOverlayStyle>(
+        final region = AnnotatedRegion<SystemUiOverlayStyle>(
           value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: Pal.of(context).bg),
           child: child!,
+        );
+        final mq = MediaQuery.of(context);
+        if (mq.size.width <= 600) return region;
+        // Wide screens (browser on a laptop): present the app in a phone-sized column.
+        const w = 430.0;
+        final h = mq.size.height > 940 ? 900.0 : mq.size.height - 24;
+        return ColoredBox(
+          color: dark ? const Color(0xFF04070F) : const Color(0xFFE7EEF7),
+          child: Center(
+            child: Container(
+              width: w, height: h,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(36),
+                boxShadow: const [BoxShadow(color: Color(0x400A1E50), blurRadius: 60, offset: Offset(0, 30), spreadRadius: -20)],
+              ),
+              child: MediaQuery(data: mq.copyWith(size: Size(w, h), padding: const EdgeInsets.only(top: 20), viewPadding: const EdgeInsets.only(top: 20)), child: region),
+            ),
+          ),
         );
       },
       home: const Root(),

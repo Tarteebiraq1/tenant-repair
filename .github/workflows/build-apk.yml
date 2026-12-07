@@ -30,7 +30,7 @@ jobs:
 
       - name: Generate Android platform files
         run: |
-          flutter create --platforms=android --org iq.tenantrepair --project-name tenant_repair --no-pub .
+          flutter create --platforms=android,web --org iq.tenantrepair --project-name tenant_repair --no-pub .
           rm -f test/widget_test.dart.bak
           # App name, icons and splash colour
           sed -i 's/android:label="[^"]*"/android:label="TenantRepair"/' android/app/src/main/AndroidManifest.xml
@@ -58,6 +58,9 @@ jobs:
 
       - name: Build release APK
         run: flutter build apk --release
+
+      - name: Build web
+        run: flutter build web --release
 
       - name: Rename APK
         run: cp build/app/outputs/flutter-apk/app-release.apk TenantRepair.apk

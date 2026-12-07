@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -188,11 +191,17 @@ class AppStore extends ChangeNotifier {
   }
 
   // ---------- photos ----------
-  Future<String> storePhoto(String srcPath) async {
+  /// Copies a picked photo into app storage. In the browser it is kept inline as a data URI.
+  Future<String> storePhoto(XFile f) async {
+    if (kIsWeb) {
+      final bytes = await f.readAsBytes();
+      return 'data:image/jpeg;base64,${base64Encode(bytes)}';
+    }
     final dir = Directory(p.join((await getApplicationDocumentsDirectory()).path, 'photos'));
     if (!await dir.exists()) await dir.create(recursive: true);
-    final dest = p.join(dir.path, '${DateTime.now().microsecondsSinceEpoch}${p.extension(srcPath).isEmpty ? '.jpg' : p.extension(srcPath)}');
-    await File(srcPath).copy(dest);
+    final ext = p.extension(f.path).isEmpty ? '.jpg' : p.extension(f.path);
+    final dest = p.join(dir.path, '${DateTime.now().microsecondsSinceEpoch}$ext');
+    await File(f.path).copy(dest);
     return dest;
   }
 

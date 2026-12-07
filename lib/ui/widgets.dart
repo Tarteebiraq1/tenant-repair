@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -277,6 +279,10 @@ class Photo extends StatelessWidget {
     if (src.startsWith('asset:')) {
       return Image.asset('assets/photos/${src.substring(6)}.jpg', fit: fit, errorBuilder: (_, __, ___) => err);
     }
+    if (src.startsWith('data:')) {
+      return Image.memory(base64Decode(src.substring(src.indexOf(',') + 1)), fit: fit, cacheWidth: 900, errorBuilder: (_, __, ___) => err);
+    }
+    if (kIsWeb) return err;
     return Image.file(File(src), fit: fit, cacheWidth: 900, errorBuilder: (_, __, ___) => err);
   }
 }
@@ -353,14 +359,14 @@ Future<List<String>> pickPhotos(BuildContext context, {bool multi = true, int ma
     final picker = ImagePicker();
     final List<XFile> files;
     if (src == ImageSource.gallery && multi) {
-      files = await picker.pickMultiImage(maxWidth: 1600, imageQuality: 82);
+      files = await picker.pickMultiImage(maxWidth: kIsWeb ? 1024 : 1600, imageQuality: kIsWeb ? 70 : 82);
     } else {
-      final f = await picker.pickImage(source: src, maxWidth: 1600, imageQuality: 82);
+      final f = await picker.pickImage(source: src, maxWidth: kIsWeb ? 1024 : 1600, imageQuality: kIsWeb ? 70 : 82);
       files = f == null ? [] : [f];
     }
     final out = <String>[];
     for (final f in files.take(max)) {
-      out.add(await s.storePhoto(f.path));
+      out.add(await s.storePhoto(f));
     }
     return out;
   } catch (_) {
